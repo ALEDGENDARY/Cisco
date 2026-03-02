@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cisco Networking 2 · MIDTERM practice (60 Q)</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+        body{background:linear-gradient(145deg,#0b2b4f 0%,#1e4b74 100%);min-height:100vh;padding:24px}
+        .container{max-width:1300px;margin:0 auto;background:white;border-radius:36px;box-shadow:0 30px 60px rgba(0,15,40,0.6);overflow:hidden}
+        header{background:linear-gradient(135deg,#022b49,#0f4c75);color:white;padding:32px 28px;text-align:center;border-bottom:5px solid #ffb74d}
+        header h1{font-size:2.8rem;font-weight:700;letter-spacing:-0.5px;margin-bottom:8px}
+        .subtitle{font-size:1.4rem;opacity:0.9;font-weight:300}
+        .exam-badge{display:inline-block;background:#ffb74d;color:#022b49;padding:8px 24px;border-radius:40px;margin-top:15px;font-weight:700;font-size:1.2rem}
+        .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:25px 30px;background:#ecf3fa;border-bottom:2px solid #b8d0e5}
+        .stat-card{background:white;border-radius:28px;padding:18px 10px;text-align:center;box-shadow:0 8px 18px rgba(0,45,80,0.08);border:1px solid #cbdae9}
+        .stat-label{font-size:1rem;font-weight:600;color:#1f4973;text-transform:uppercase}
+        .stat-number{font-size:2.6rem;font-weight:800;color:#003459;line-height:1.2}
+        .controls{display:flex;justify-content:center;gap:18px;padding:25px;background:#deeaf5;flex-wrap:wrap}
+        button{padding:16px 32px;border:none;border-radius:60px;font-size:1.1rem;font-weight:600;cursor:pointer;transition:0.2s;display:inline-flex;align-items:center;gap:10px;box-shadow:0 10px 20px rgba(0,30,70,0.2);border:1px solid rgba(255,255,255,0.3)}
+        #shuffleBtn{background:#1d5b9e;color:white}
+        #shuffleBtn:hover{background:#10427a;transform:scale(1.02)}
+        #submitBtn{background:#1b735b;color:white}
+        #submitBtn:hover{background:#0e5d47;}
+        #resetBtn{background:#b64545;color:white}
+        #resetBtn:hover{background:#923939}
+        #showAllBtn{background:#c06b1f;color:white}
+        #showAllBtn:hover{background:#9b5516}
+        .quiz-container{padding:30px 35px;background:#f6faff;min-height:550px}
+        .question{margin-bottom:35px;padding:25px 28px;background:white;border-radius:32px;border:1px solid #dbe5f2;box-shadow:0 8px 18px rgba(0,35,70,0.05)}
+        .question-header{display:flex;justify-content:space-between;margin-bottom:18px}
+        .q-num{background:#c9e0ff;color:#003e7e;font-weight:700;padding:8px 22px;border-radius:40px;font-size:1rem}
+        .q-type{background:#e2eaf5;color:#1f4a7a;padding:8px 22px;border-radius:40px;font-size:0.9rem;font-weight:600}
+        .q-text{font-size:1.2rem;font-weight:500;margin-bottom:28px;padding-left:20px;border-left:6px solid #2c7cb0;color:#00263b}
+        .options{display:flex;flex-direction:column;gap:14px}
+        .option{display:flex;align-items:center;padding:16px 22px;border:2px solid #ccddef;border-radius:50px;background:#ffffff;cursor:pointer;transition:0.15s;font-size:1.05rem}
+        .option:hover{background:#e2f0ff;border-color:#4a8fc0}
+        .option.selected{background:#c8e2ff;border-color:#19649e;box-shadow:0 3px 8px rgba(0,90,160,0.2)}
+        .option input{margin-right:22px;accent-color:#1d5b9e;transform:scale(1.3);width:18px;height:18px}
+        .pagination{display:flex;justify-content:center;gap:12px;padding:25px;background:white;flex-wrap:wrap}
+        .page-btn{padding:12px 22px;border:2px solid #1d5b9e;background:white;color:#1d5b9e;border-radius:40px;font-weight:700;cursor:pointer;transition:0.15s;min-width:60px}
+        .page-btn.active{background:#1d5b9e;color:white;border-color:#0f3b66}
+        .page-btn:hover:not(.active){background:#daecff}
+        .results-container{display:none;padding:35px;background:#eef5fc}
+        .score-panel{text-align:center;margin-bottom:30px;padding:35px;background:linear-gradient(145deg,#0f4c5f,#0b6b6b);color:white;border-radius:70px}
+        .score-panel h2{font-size:2.5rem}
+        .score-perc{font-size:5rem;font-weight:800;line-height:1}
+        .results-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+        .correct-box,.wrong-box{padding:25px;border-radius:36px;background:white;max-height:500px;overflow-y:auto;box-shadow:0 12px 30px rgba(0,0,0,0.2)}
+        .correct-box{border:4px solid #2e7d32}
+        .wrong-box{border:4px solid #b71c1c}
+        .correct-box h3{color:#1d5e23;font-size:2rem;border-bottom:4px solid #a5d6a7;padding-bottom:12px}
+        .wrong-box h3{color:#a30000;border-bottom:4px solid #ef9a9a}
+        .result-item{padding:18px;margin-bottom:12px;border-radius:28px;background:#f6faff;border-left:8px solid}
+        .correct-box .result-item{border-left-color:#2e7d32;background:#e5f5e7}
+        .wrong-box .result-item{border-left-color:#c62828;background:#ffe9e9}
+        .footer{text-align:center;padding:22px;background:#c7dcf0;color:#022d4a;font-weight:500;font-size:1.1rem}
+        @media (max-width:700px){.stats-grid{grid-template-columns:1fr 1fr}.results-grid{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🧪 CISCO NETWORKING 2 · MIDTERM ARMORY</h1>
+        <p class="subtitle">Modules 7–10 • DHCPv4 • SLAAC/DHCPv6 • FHRP • LAN security</p>
+        <div class="exam-badge">⚡ 60 REAL quiz questions ⚡</div>
+    </header>
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">📋 TOTAL</div><div class="stat-number" id="totalQ">60</div></div>
+        <div class="stat-card"><div class="stat-label">✅ ANSWERED</div><div class="stat-number" id="answeredQ">0</div></div>
+        <div class="stat-card"><div class="stat-label">📊 PROGRESS</div><div class="stat-number" id="progressPct">0%</div></div>
+        <div class="stat-card"><div class="stat-label">📌 PAGE</div><div class="stat-number" id="pageInd">1/6</div></div>
+    </div>
+    <div class="controls">
+        <button id="shuffleBtn">🌀 Shuffle all questions</button>
+        <button id="showAllBtn">📄 Show all 60 / paginated</button>
+        <button id="submitBtn">✅ Check my answers</button>
+        <button id="resetBtn">⟲ Reset everything</button>
+    </div>
+    <div class="quiz-container" id="quizContainer"></div>
+    <div class="pagination" id="pagination"></div>
+    <div class="results-container" id="resultsContainer"></div>
+    <div class="footer">📌 based on your actual Pretests & Quizzes 07-10 · answers saved locally</div>
+</div>
+
+<script>
+(function() {
+    // ----- 60 questions from modules 7,8,9,10 (exact wording from your content) -----
+    const quizData = [
+        // DHCPv4 (module 7) – Pretest 07 (true/false adapted) + Quiz 07 → 15 questions
+        {id:1, type:'multiple', question:'Routers can forward DHCP messages by default without any configuration.', options:['True','False'], correctAnswer:['False'], userAnswer:[]},
+        {id:2, type:'multiple', question:'The command \'ip dhcp excluded-address\' is used to define which addresses should not be dynamically allocated.', options:['True','False'], correctAnswer:['True'], userAnswer:[]},
+        {id:3, type:'multiple', question:'A DHCP server can only serve one network segment at a time without configuration changes.', options:['True','False'], correctAnswer:['True'], userAnswer:[]},
+        {id:4, type:'multiple', question:'The DORA process consists of five steps: DHCPDISCOVER, DHCPOFFER, DHCPREQUEST, DHCPACK, and DHCPRELEASE.', options:['True','False'], correctAnswer:['False'], userAnswer:[]},
+        {id:5, type:'multiple', question:'DHCP operates on UDP ports 67 and 68.', options:['True','False'], correctAnswer:['True'], userAnswer:[]},
+        {id:6, type:'multiple', question:'What does DHCP stand for?', options:['Dynamic Host Configuration Protocol','Dynamic Hypertext Control Protocol','Direct Host Configuration Protocol','Dynamic Host Control Protocol'], correctAnswer:['Dynamic Host Configuration Protocol'], userAnswer:[]},
+        {id:7, type:'multiple', question:'What command is used to configure an interface to get an IP address via DHCP?', options:['set ip dhcp','dhcp address enable','ip address dhcp','ip get-address dhcp'], correctAnswer:['ip address dhcp'], userAnswer:[]},
+        {id:8, type:'multiple', question:'Which command do you use to verify DHCP binding on a Cisco router?', options:['show running-config dhcp','show dhcp binding','show ip dhcp binding','show ip dhcp pool'], correctAnswer:['show ip dhcp binding'], userAnswer:[]},
+        {id:9, type:'multiple', question:'What happens if a DHCP client fails to renew its lease?', options:['The client must reboot','The client retains IP forever','The client is permanently banned','The IP address returns to the DHCP pool'], correctAnswer:['The IP address returns to the DHCP pool'], userAnswer:[]},
+        {id:10, type:'multiple', question:'What type of message does a DHCP server send in response to a DHCPDISCOVER?', options:['DHCPACK','DHCPOFFER','DHCPREJECT','DHCPREQUEST'], correctAnswer:['DHCPOFFER'], userAnswer:[]},
+        {id:11, type:'multiple', question:'Which command excludes specific IP addresses in a DHCP pool on Cisco?', options:['ip address excluded-dhcp','ip dhcp excluded-address','ip dhcp exclude-address','ip dhcp no-address'], correctAnswer:['ip dhcp excluded-address'], userAnswer:[]},
+        {id:12, type:'multiple', question:'What does a DHCP relay agent do?', options:['Acts as firewall','Handles DHCP locally','Routes DHCP messages between different subnets','Not necessary if you have a router'], correctAnswer:['Routes DHCP messages between different subnets'], userAnswer:[]},
+        {id:13, type:'multiple', question:'Which of the following is NOT a component of DORA?', options:['DHCPDISCOVER','DHCPOFFER','DHCPCONFIRM','DHCPREQUEST'], correctAnswer:['DHCPCONFIRM'], userAnswer:[]},
+        {id:14, type:'multiple', question:'What type of protocol is DHCP?', options:['Layer 2 protocol','Static addressing','Client-server','Peer-to-peer'], correctAnswer:['Client-server'], userAnswer:[]},
+        {id:15, type:'multiple', question:'Which UDP port does a DHCP server typically use?', options:['68','80','67','53'], correctAnswer:['67'], userAnswer:[]},
+        // SLAAC & DHCPv6 (module 8) – Pretest08 & Quiz08 → 15 questions
+        {id:16, type:'multiple', question:'Stateful DHCPv6 provides only the IP address and no other configuration.', options:['True','False'], correctAnswer:['False'], userAnswer:[]},
+        {id:17, type:'multiple', question:'SLAAC allows automatic IP config without DHCP server.', options:['True','False'], correctAnswer:['True'], userAnswer:[]},
+        {id:18, type:'multiple', question:'Global unicast addresses in IPv6 are only routable within a local network.', options:['True','False'], correctAnswer:['False'], userAnswer:[]},
+        {id:19, type:'multiple', question:'Which command enables IPv6 routing on a Cisco router?', options:['ipv6 unicast-routing','ip routing ipv6','enable ipv6 routing','routing ipv6 enable'], correctAnswer:['ipv6 unicast-routing'], userAnswer:[]},
+        {id:20, type:'multiple', question:'In SLAAC, what does the Router Advertisement provide to host?', options:['Host IP','Network prefix and default gateway','Router MAC','List of devices'], correctAnswer:['Network prefix and default gateway'], userAnswer:[]},
+        {id:21, type:'multiple', question:'What benefit does DHCPv6 provide to large networks?', options:['Limited address support','Static only','Centralized control of address assignment','Random assignment'], correctAnswer:['Centralized control of address assignment'], userAnswer:[]},
+        {id:22, type:'multiple', question:'What protocol does SLAAC rely on for Neighbor Discovery?', options:['ICMPv6','TCP','UDP','ARP'], correctAnswer:['ICMPv6'], userAnswer:[]},
+        {id:23, type:'multiple', question:'What does the interface ID in IPv6 typically derive from?', options:['IPv4 address','Router IP','MAC address of host','Random'], correctAnswer:['MAC address of host'], userAnswer:[]},
+        {id:24, type:'multiple', question:'With DHCPv6, what does the "Reply" message signal to client?', options:['Parameters recorded','Server confirms assigned address/parameters','Request ignored','Server unavailable'], correctAnswer:['Server confirms assigned address/parameters'], userAnswer:[]},
+        {id:25, type:'multiple', question:'Primary purpose of SLAAC?', options:['Auto IP config without DHCP','Requires continuous DHCP','Only for IPv4','Manual assignment'], correctAnswer:['Auto IP config without DHCP'], userAnswer:[]},
+        {id:26, type:'multiple', question:'SLAAC address construction process?', options:['Host receives address only from DHCP','Manual','Generates without prefix','Host combines RA prefix with interface ID'], correctAnswer:['Host combines RA prefix with interface ID'], userAnswer:[]},
+        {id:27, type:'multiple', question:'Function of DHCPv6 "Solicit" message?', options:['Assign address','Confirm address','Search for DHCPv6 servers','Send parameters'], correctAnswer:['Search for DHCPv6 servers'], userAnswer:[]},
+        {id:28, type:'multiple', question:'If both M and O flags = 0 in RA, host uses?', options:['SLAAC only','Manual config','DHCPv6 only','Cannot configure'], correctAnswer:['SLAAC only'], userAnswer:[]},
+        {id:29, type:'multiple', question:'Which IPv6 address is equivalent to public IPv4?', options:['Link-local','Multicast','Anycast','Global unicast'], correctAnswer:['Global unicast'], userAnswer:[]},
+        {id:30, type:'multiple', question:'DHCPv6 uses which ports?', options:['UDP 546/547','UDP 80/443','TCP 67/68','TCP 546/547'], correctAnswer:['UDP 546/547'], userAnswer:[]},
+        // FHRP (module 9) – pretest09 + quiz09 → 15 questions
+        {id:31, type:'multiple', question:'A single router can serve as both active and standby in HSRP.', options:['True','False'], correctAnswer:['False'], userAnswer:[]},
+        {id:32, type:'multiple', question:'When the active router fails, the standby router immediately takes over without delay.', options:['True','False'], correctAnswer:['True'], userAnswer:[]},   // from pretest
+        {id:33, type:'multiple', question:'HSRP is an open standard protocol.', options:['True','False'], correctAnswer:['False'], userAnswer:[]},
+        {id:34, type:'multiple', question:'Preemption in HSRP means a higher-priority router cannot take over once active.', options:['True','False'], correctAnswer:['False'], userAnswer:[]},
+        {id:35, type:'multiple', question:'In FHRPs, what role does the active router play?', options:['Acts as backup','Monitors network','Listens','Forwards traffic to virtual gateway'], correctAnswer:['Forwards traffic to virtual gateway'], userAnswer:[]},
+        {id:36, type:'multiple', question:'In HSRP, what happens in the "Learn" state?', options:['Monitoring active','Forwarding','Assumed control','Has not yet received virtual IP info'], correctAnswer:['Has not yet received virtual IP info'], userAnswer:[]},
+        {id:37, type:'multiple', question:'Disadvantage of no FHRP?', options:['Limited scalability','Single point of failure for default gateway','High overhead','Slower responses'], correctAnswer:['Single point of failure for default gateway'], userAnswer:[]},
+        {id:38, type:'multiple', question:'HSRP election: how is active chosen?', options:['Vote','Highest priority','Lowest IP wins','Random'], correctAnswer:['Highest priority'], userAnswer:[]},
+        {id:39, type:'multiple', question:'How does standby router maintain awareness of active?', options:['Hello messages','Polling','DNS queries','Direct'], correctAnswer:['Hello messages'], userAnswer:[]},
+        {id:40, type:'multiple', question:'Which is NOT an advantage of FHRPs?', options:['Increased complexity','Reduced downtime','Seamless failover','Increased availability'], correctAnswer:['Increased complexity'], userAnswer:[]},
+        {id:41, type:'multiple', question:'Which state indicates router ready to take over if active fails?', options:['Initial','Listen','Standby','Active'], correctAnswer:['Standby'], userAnswer:[]},
+        {id:42, type:'multiple', question:'Cisco proprietary FHRP?', options:['HSRP','VRRP','OSPF','GLBP'], correctAnswer:['HSRP'], userAnswer:[]},
+        {id:43, type:'multiple', question:'Default HSRP priority?', options:['200','75','50','100'], correctAnswer:['100'], userAnswer:[]},
+        {id:44, type:'multiple', question:'What type of address is presented to hosts as default gateway in FHRP?', options:['Dynamic','Router’s own IP','Physical MAC','Virtual IP'], correctAnswer:['Virtual IP'], userAnswer:[]},
+        {id:45, type:'multiple', question:'Command to verify HSRP status?', options:['show interfaces','show ip route','show version','show standby'], correctAnswer:['show standby'], userAnswer:[]},
+        // LAN security concepts (module 10) – pretest10 + quiz10 → 15 questions
+        {id:46, type:'multiple', question:'Endpoint security is only necessary for servers.', options:['True','False'], correctAnswer:['False'], userAnswer:[]},
+        {id:47, type:'multiple', question:'802.1X provides port-based access control for LANs.', options:['True','False'], correctAnswer:['True'], userAnswer:[]},
+        {id:48, type:'multiple', question:'Device hardening involves opening all services.', options:['True','False'], correctAnswer:['False'], userAnswer:[]},
+        {id:49, type:'multiple', question:'Which feature allows a switch to dynamically learn MAC and store them in running config?', options:['DAI','Sticky MAC addresses','Port Mirroring','Static MAC'], correctAnswer:['Sticky MAC addresses'], userAnswer:[]},
+        {id:50, type:'multiple', question:'Command to enable 802.1X on a switch?', options:['authentication port-control auto','enable authentication port','802.1X enable','port-control authentication enable'], correctAnswer:['authentication port-control auto'], userAnswer:[]},
+        {id:51, type:'multiple', question:'Security measure isolating traffic using VLANs based on trust?', options:['MAC filtering','VLAN segmentation','DHCP snooping','SSH'], correctAnswer:['VLAN segmentation'], userAnswer:[]},
+        {id:52, type:'multiple', question:'Attack with random source MAC to exhaust switch memory?', options:['ARP spoofing','VLAN hopping','MAC address table attack','DHCP starvation'], correctAnswer:['MAC address table attack'], userAnswer:[]},
+        {id:53, type:'multiple', question:'Benefit of port security?', options:['Limits MAC addresses on port','Increases IP addresses','Secures all VLANs','Prevents all attacks'], correctAnswer:['Limits MAC addresses on port'], userAnswer:[]},
+        {id:54, type:'multiple', question:'Why disable unused ports?', options:['Improve speed','Increase MAC addresses','Easier troubleshooting','Prevent unauthorized access'], correctAnswer:['Prevent unauthorized access'], userAnswer:[]},
+        {id:55, type:'multiple', question:'AAA stands for?', options:['Authentication, Authorization, Accounting','Accountability, Access, Authentication','Authorization, Accounting, Access','Access, Authentication, Authorization'], correctAnswer:['Authentication, Authorization, Accounting'], userAnswer:[]},
+        {id:56, type:'multiple', question:'Main focus of endpoint security?', options:['Securing individual devices','Monitoring user activity','Encrypting traffic','Protecting infrastructure'], correctAnswer:['Securing individual devices'], userAnswer:[]},
+        {id:57, type:'multiple', question:'Attack that manipulates ARP tables to intercept traffic?', options:['DHCP starvation','VLAN hopping','ARP spoofing','MAC flooding'], correctAnswer:['ARP spoofing'], userAnswer:[]},
+        {id:58, type:'multiple', question:'Primary role of host-based firewall?', options:['Protect from unauthorized in/out traffic','Block all internet','Manage access control','Encrypt data'], correctAnswer:['Protect from unauthorized in/out traffic'], userAnswer:[]},
+        {id:59, type:'multiple', question:'Common mitigation against ARP spoofing?', options:['Increase ARP cache','Static ARP for all','Enable DAI','Segment network'], correctAnswer:['Enable DAI'], userAnswer:[]},
+        {id:60, type:'multiple', question:'Command to enable Port Security on a switch port?', options:['port enable security','security port enable','enable port security','switchport port-security'], correctAnswer:['switchport port-security'], userAnswer:[]}
+    ];
+
+    // ----- state -----
+    const QUESTIONS_PER_PAGE = 10;
+    let currentPage = 1;
+    let totalPages = Math.ceil(quizData.length / QUESTIONS_PER_PAGE);
+    let questions = quizData.map(q => ({ ...q, userAnswer: [] })); // copy
+    let showAllMode = false;
+    let saved = JSON.parse(localStorage.getItem('ciscoMid60')) || {};
+
+    // ----- DOM -----
+    const quizContainer = document.getElementById('quizContainer');
+    const resultsDiv = document.getElementById('resultsContainer');
+    const paginationDiv = document.getElementById('pagination');
+    const totalSpan = document.getElementById('totalQ');
+    const answeredSpan = document.getElementById('answeredQ');
+    const progressSpan = document.getElementById('progressPct');
+    const pageSpan = document.getElementById('pageInd');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const showAllBtn = document.getElementById('showAllBtn');
+
+    // load saved answers
+    function loadSaved() {
+        questions.forEach(q => {
+            if (saved[q.id]) q.userAnswer = Array.isArray(saved[q.id]) ? saved[q.id] : [saved[q.id]];
+            else q.userAnswer = [];
+        });
+    }
+    function saveAll() {
+        const toSave = {};
+        questions.forEach(q => { if (q.userAnswer.length) toSave[q.id] = q.userAnswer; });
+        localStorage.setItem('ciscoMid60', JSON.stringify(toSave));
+        saved = toSave;
+        updateStats();
+    }
+    function updateStats() {
+        const answered = questions.filter(q => q.userAnswer.length > 0).length;
+        answeredSpan.innerText = answered;
+        totalSpan.innerText = questions.length;
+        const percent = Math.round((answered / questions.length) * 100);
+        progressSpan.innerText = percent + '%';
+        pageSpan.innerText = `${currentPage}/${totalPages}`;
+    }
+    function renderPagination() {
+        if (showAllMode) { paginationDiv.style.display = 'none'; return; }
+        paginationDiv.style.display = 'flex';
+        paginationDiv.innerHTML = '';
+        for (let i=1; i<=totalPages; i++) {
+            const btn = document.createElement('button');
+            btn.className = `page-btn ${i===currentPage?'active':''}`;
+            btn.innerText = i;
+            btn.onclick = () => { currentPage = i; renderQuestions(); renderPagination(); };
+            paginationDiv.appendChild(btn);
+        }
+    }
+    function getCurrent() {
+        if (showAllMode) return questions;
+        const start = (currentPage-1)*QUESTIONS_PER_PAGE;
+        return questions.slice(start, start+QUESTIONS_PER_PAGE);
+    }
+    window.chooseAnswer = function(qId, opt) {
+        const q = questions.find(x => x.id === qId);
+        if (q) { q.userAnswer = [opt]; saveAll(); renderQuestions(); }
+    };
+    function renderQuestions() {
+        quizContainer.innerHTML = '';
+        const currentQ = getCurrent();
+        const startIdx = showAllMode ? 0 : (currentPage-1)*QUESTIONS_PER_PAGE;
+        currentQ.forEach((q, idx) => {
+            const div = document.createElement('div');
+            div.className = 'question';
+            let optsHtml = '<div class="options">';
+            q.options.forEach((opt, optIdx) => {
+                const sel = q.userAnswer.includes(opt);
+                const letter = String.fromCharCode(65+optIdx);
+                optsHtml += `<label class="option ${sel?'selected':''}"><input type="radio" name="q${q.id}" value="${opt.replace(/"/g,'&quot;')}" ${sel?'checked':''} onchange="chooseAnswer(${q.id}, '${opt.replace(/'/g,"\\'")}')"> ${letter}) ${opt}</label>`;
+            });
+            optsHtml += '</div>';
+            const dispNum = startIdx + idx + 1;
+            div.innerHTML = `<div class="question-header"><span class="q-num">Q${dispNum}</span><span class="q-type">${q.type}</span></div><div class="q-text">${q.question}</div>${optsHtml}`;
+            quizContainer.appendChild(div);
+        });
+        updateStats();
+        if (!showAllMode) renderPagination(); else paginationDiv.style.display = 'none';
+    }
+
+    // shuffle
+    shuffleBtn.addEventListener('click', () => {
+        questions = questions.sort(() => Math.random() - 0.5);
+        questions.forEach(q => {
+            const correct = q.correctAnswer[0];
+            const opts = [...q.options];
+            for (let i=opts.length-1; i>0; i--) {
+                const j = Math.floor(Math.random()*(i+1));
+                [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+            q.options = opts;
+            q.correctAnswer = [opts.find(o => o === correct)];
+            q.userAnswer = [];
+        });
+        saveAll();
+        renderQuestions();
+        alert('Questions and options shuffled!');
+    });
+
+    showAllBtn.addEventListener('click', () => {
+        showAllMode = !showAllMode;
+        showAllBtn.innerHTML = showAllMode ? '📄 Show paginated' : '📄 Show all 60';
+        renderQuestions();
+        if (!showAllMode) renderPagination();
+    });
+
+    submitBtn.addEventListener('click', () => {
+        let correct = 0;
+        questions.forEach(q => {
+            const isCorr = q.userAnswer[0] === q.correctAnswer[0];
+            q.isCorrect = isCorr;
+            if (isCorr) correct++;
+        });
+        const total = questions.length;
+        const perc = Math.round((correct/total)*100);
+        let correctHtml = '', wrongHtml = '';
+        questions.forEach((q, i) => {
+            const it = `<div class="result-item"><strong>Q${i+1}:</strong> ${q.question}<br><strong>Your answer:</strong> ${q.userAnswer.join(', ') || '—'}<br><strong>Correct:</strong> ${q.correctAnswer.join(', ')}</div>`;
+            if (q.isCorrect) correctHtml += it;
+            else wrongHtml += it;
+        });
+        resultsDiv.innerHTML = `<div class="score-panel"><h2>MIDTERM SCORE</h2><div class="score-perc">${perc}%</div><p>${correct} / ${total} correct</p><p>${correct>=48?'✅ READY!':'📘 review modules 7-10'}</p></div><div class="results-grid"><div class="correct-box"><h3>✅ correct (${correct})</h3>${correctHtml||'<p>none</p>'}</div><div class="wrong-box"><h3>❌ incorrect (${total-correct})</h3>${wrongHtml||'<p>perfect</p>'}</div></div>`;
+        quizContainer.style.display = 'none';
+        paginationDiv.style.display = 'none';
+        resultsDiv.style.display = 'block';
+    });
+
+    resetBtn.addEventListener('click', () => {
+        if (confirm('Clear all answers?')) {
+            localStorage.removeItem('ciscoMid60');
+            questions.forEach(q => { q.userAnswer = []; q.isCorrect = null; });
+            saved = {};
+            renderQuestions();
+            resultsDiv.style.display = 'none';
+            quizContainer.style.display = 'block';
+            if (!showAllMode) paginationDiv.style.display = 'flex';
+        }
+    });
+
+    // init
+    loadSaved();
+    renderQuestions();
+    renderPagination();
+    updateStats();
+})();
+</script>
+</body>
+</html>
